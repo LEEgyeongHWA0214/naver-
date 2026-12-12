@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이경화 | 순천제일대학교 제철산업과</title>
+<meta name="description" content="순천제일대학교 제철산업과 2학년 이경화의 자기소개 홈페이지">
+<style>
+  :root{
+    --bg:#0f1115; --bg2:#161a21; --card:#1c2129; --line:#2a313c;
+    --text:#e9ecf1; --muted:#9aa4b2; --molten:#ff7a1a; --molten2:#ffb347; --steel:#8fa3b8;
+    --side:280px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.7;word-break:keep-all;overflow-wrap:break-word;
+    overflow:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+
+  /* ===== 전체 틀: 왼쪽 사이드바 + 오른쪽 화면 ===== */
+  .app{display:grid;grid-template-columns:var(--side) 1fr;height:100vh}
+
+  /* ===== 사이드바 ===== */
+  .side{
+    background:var(--bg2);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;padding:34px 24px;position:relative;overflow:hidden;
+  }
+  .side::after{
+    content:"";position:absolute;left:-80px;bottom:-80px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,122,26,.25),transparent 70%);pointer-events:none;
+  }
+  .me{display:flex;align-items:center;gap:14px;padding-left:4px;border-left:3px solid var(--molten);padding:2px 0 2px 14px}
+  .me b{display:block;font-size:19px}
+  .me small{color:var(--muted);font-size:13px}
+  .menu{margin-top:42px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
+  .menu button,.menu a.menu-link{
+    all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;
+    padding:12px 14px;border-radius:10px;color:var(--muted);font-size:15px;transition:background .2s,color .2s;
+  }
+  .menu button .no,.menu a.menu-link .no{font-size:12px;font-weight:700;color:#5a6472;width:20px}
+  .menu button:hover,.menu a.menu-link:hover{background:#1f252e;color:var(--text)}
+  .menu .menu-sep{height:1px;background:#262d37;margin:8px 14px}
+  .menu button.on{background:linear-gradient(90deg,rgba(255,122,26,.18),rgba(255,122,26,0));color:var(--text);box-shadow:inset 3px 0 0 var(--molten)}
+  .menu button.on .no{color:var(--molten)}
+  .side-foot{margin-top:auto;font-size:12px;color:#5a6472;position:relative;z-index:1}
+  .side-foot kbd{background:#262c36;border-radius:4px;padding:1px 6px;color:var(--muted);font-family:inherit}
+
+  /* ===== 오른쪽 화면 ===== */
+  .stage{position:relative;overflow:hidden;
+    background:radial-gradient(900px 500px at 90% 0%,rgba(255,122,26,.12),transparent 60%),var(--bg)}
+  .panel{
+    position:absolute;inset:0;padding:56px 64px 100px;overflow:auto;
+    opacity:0;visibility:hidden;transform:translateX(40px);
+    transition:opacity .45s ease,transform .45s ease,visibility .45s;
+  }
+  .panel.on{opacity:1;visibility:visible;transform:none}
+  .panel.out{transform:translateX(-40px)}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.15em;color:var(--molten)}
+  h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;margin:8px 0 14px;line-height:1.3}
+  .lead{color:var(--muted);font-size:16.5px;max-width:720px}
+
+  /* 하단 이전/다음 */
+  .pager{
+    position:absolute;left:64px;right:64px;bottom:28px;display:flex;align-items:center;gap:16px;z-index:5;
+  }
+  .pager .bar{flex:1;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+  .pager .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--molten),var(--molten2));transition:width .45s}
+  .pager .count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+  .pager button{
+    width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    color:var(--text);cursor:pointer;font-size:16px;transition:border-color .2s,opacity .2s;
+  }
+  .pager button:hover{border-color:var(--molten)}
+  .pager button:disabled{opacity:.3;cursor:default}
+
+  /* ===== 01 홈 ===== */
+  .home{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;min-height:100%}
+  .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--molten2);border:1px solid rgba(255,179,71,.4);border-radius:999px;padding:6px 14px;margin-bottom:20px}
+  .home h1{font-size:clamp(34px,4.6vw,56px);line-height:1.2;letter-spacing:-.03em}
+  .home h1 em{font-style:normal;background:linear-gradient(90deg,var(--molten),var(--molten2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .home p{margin-top:18px;color:var(--muted);font-size:17px;max-width:480px}
+  .go{
+    margin-top:30px;display:inline-flex;align-items:center;gap:10px;border:none;cursor:pointer;
+    padding:13px 22px;border-radius:10px;font-weight:700;font-size:15px;color:#1a1005;
+    background:linear-gradient(90deg,var(--molten),var(--molten2));
+  }
+  .art-box{border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .art-box svg{display:block;width:100%;height:auto}
+
+  /* ===== 02 자기소개 ===== */
+  .about{display:grid;grid-template-columns:1fr 280px;gap:40px;margin-top:26px}
+  .about p{margin-bottom:14px;font-size:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{background:var(--card);border:1px solid var(--line);padding:7px 13px;border-radius:999px;font-size:13.5px}
+  .info{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 20px;font-size:14px;align-self:start}
+  .info div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+  .info div:last-child{border:none}
+  .info span:first-child{color:var(--muted)}
+
+  /* ===== 03 학과 ===== */
+  .dept{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:22px;align-items:start}
+  .dept-list{list-style:none;margin-top:14px}
+  .dept-list li{padding:11px 0 11px 26px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
+  .dept-list li::before{content:"";position:absolute;left:4px;top:20px;width:9px;height:9px;border-radius:2px;background:var(--molten);transform:rotate(45deg)}
+  .dept svg{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stat b{display:block;font-size:19px;color:var(--molten2)}
+  .stat small{color:var(--muted);font-size:12.5px}
+
+  /* ===== 04 공정: 단계 선택 ===== */
+  .steps{display:flex;align-items:center;margin:28px 0 24px;max-width:720px}
+  .steps button{
+    all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;
+    color:var(--muted);font-size:14px;font-weight:600;
+  }
+  .steps .dot{
+    width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--card);
+    display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .3s;
+  }
+  .steps button.on{color:var(--text)}
+  .steps button.on .dot{border-color:var(--molten);background:var(--molten);color:#1a1005;box-shadow:0 0 22px rgba(255,122,26,.5)}
+  .steps button.done .dot{border-color:var(--molten);color:var(--molten2)}
+  .steps .line{flex:1;height:2px;background:var(--line);margin:0 10px 26px;position:relative;overflow:hidden}
+  .steps .line i{position:absolute;inset:0;background:var(--molten);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+  .steps .line.fill i{transform:scaleX(1)}
+  .stepview{
+    display:grid;grid-template-columns:300px 1fr;background:var(--card);border:1px solid var(--line);
+    border-radius:20px;overflow:hidden;max-width:900px;
+  }
+  .stepview .pic{background:#0b0d10;display:flex;align-items:center;justify-content:center;min-height:250px}
+  .stepview .pic svg{width:240px;height:auto}
+  .stepview .txt{padding:30px 34px}
+  .stepview .txt .s{font-size:12px;font-weight:700;color:var(--molten);letter-spacing:.1em}
+  .stepview .txt h3{font-size:26px;margin:6px 0 10px}
+  .stepview .txt p{color:var(--muted);font-size:15.5px}
+  .kw{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+  .kw span{font-size:12px;background:#262c36;padding:4px 10px;border-radius:6px;color:var(--steel)}
+  .flow{margin-top:20px;color:var(--muted);font-size:14px}
+  .flow b{color:var(--text)}
+  .fade{animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ===== 05 프로젝트: 하위 탭 ===== */
+  .ptabs{display:flex;gap:8px;margin:24px 0 20px;flex-wrap:wrap}
+  .ptabs button{
+    all:unset;cursor:pointer;padding:10px 18px;border-radius:999px;border:1px solid var(--line);
+    font-size:14.5px;color:var(--muted);transition:all .2s;
+  }
+  .ptabs button:hover{color:var(--text)}
+  .ptabs button.on{background:var(--molten);border-color:var(--molten);color:#1a1005;font-weight:700}
+  .proj{display:none;grid-template-columns:380px 1fr;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;max-width:980px}
+  .proj.on{display:grid}
+  .photo{position:relative;min-height:300px;background:#0b0d10;margin:0}
+  .photo svg,.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .photo figcaption{position:absolute;left:14px;bottom:14px;font-size:12px;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:6px;color:#ddd}
+  .proj .content{padding:30px 34px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:5px 12px;border-radius:6px;background:rgba(255,122,26,.15);color:var(--molten2)}
+  .proj h3{font-size:23px;margin:12px 0 8px}
+  .proj p{color:var(--muted);font-size:15px}
+  .proj ul{list-style:none;margin-top:14px}
+  .proj li{padding:6px 0 6px 22px;position:relative;font-size:14.5px}
+  .proj li::before{content:"▸";position:absolute;left:0;color:var(--molten)}
+
+  /* ===== 06 연락처 ===== */
+  .contact{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100%}
+  .contact .lead{margin:0 auto}
+  .contact-box{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+  .contact-box a,.contact-box button{
+    background:var(--card);border:1px solid var(--line);padding:14px 22px;border-radius:12px;font-weight:600;
+    color:var(--text);cursor:pointer;font-size:15px;
+  }
+  .contact-box a:hover,.contact-box button:hover{border-color:var(--molten)}
+  .copyright{margin-top:40px;color:#5a6472;font-size:13px}
+
+  /* 애니메이션 */
+  @keyframes flicker{0%,100%{opacity:1}45%{opacity:.55}60%{opacity:.9}}
+  @keyframes spark{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+  .glow{animation:flicker .18s infinite}
+  .spk{animation:spark .9s linear infinite}
+  @keyframes pour{0%{stroke-dashoffset:40}100%{stroke-dashoffset:0}}
+  .pour{stroke-dasharray:8 6;animation:pour .6s linear infinite}
+  @keyframes roll{to{transform:rotate(360deg)}}
+  .roll{transform-box:fill-box;transform-origin:center;animation:roll 3s linear infinite}
+
+  /* ===== 태블릿·모바일: 사이드바 → 상단 탭 ===== */
+  @media (max-width:960px){
+    body{overflow:auto}
+    .app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100vh}
+    .side{padding:16px 18px 0;position:sticky;top:0;z-index:20;border-right:none;border-bottom:1px solid var(--line)}
+    .side::after,.side-foot{display:none}
+    .menu{flex-direction:row;margin-top:12px;overflow-x:auto;gap:4px;padding-bottom:10px;scrollbar-width:none}
+    .menu::-webkit-scrollbar{display:none}
+    .menu button,.menu a.menu-link{white-space:nowrap;padding:9px 12px;font-size:14px}
+    .menu button .no,.menu a.menu-link .no{display:none}
+    .menu .menu-sep{width:1px;height:auto;margin:6px 4px;flex:none}
+    .menu button.on{box-shadow:inset 0 -3px 0 var(--molten)}
+    .stage{overflow:visible}
+    .panel{position:static;display:none;padding:28px 20px 100px;transform:none;opacity:1;visibility:visible;overflow:visible}
+    .panel.on{display:block;animation:fade .35s ease}
+    .home,.about,.dept{grid-template-columns:1fr}
+    .home{min-height:auto;gap:28px}
+    .stepview,.proj.on{grid-template-columns:1fr}
+    .steps{margin:22px 0 18px}
+    .pager{position:fixed;left:0;right:0;bottom:0;padding:12px 20px;background:rgba(15,17,21,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+    .contact{min-height:auto;padding-top:20px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== 사이드바 ===================== -->
+  <aside class="side">
+    <div class="me">
+      <div><b>이경화</b><small>순천제일대 제철산업과 2학년</small></div>
+    </div>
+    <nav class="menu" id="menu">
+      <button data-go="home"><span class="no">01</span>홈</button>
+      <button data-go="about"><span class="no">02</span>자기소개</button>
+      <button data-go="dept"><span class="no">03</span>학과 소개</button>
+      <button data-go="process"><span class="no">04</span>제선·제강·압연</button>
+      <button data-go="projects"><span class="no">05</span>프로젝트</button>
+      <button data-go="contact"><span class="no">06</span>연락처</button>
+      <div class="menu-sep" aria-hidden="true"></div>
+      <a class="menu-link" href="calendar.html"><span class="no">📅</span>달력</a>
+      <a class="menu-link" href="memo.html"><span class="no">📝</span>메모</a>
+    </nav>
+    <div class="side-foot">키보드 <kbd>←</kbd> <kbd>→</kbd> 로도 이동할 수 있어요</div>
+  </aside>
+
+  <!-- ===================== 오른쪽 화면 ===================== -->
+  <main class="stage">
+
+    <!-- 01 홈 -->
+    <section class="panel" id="home">
+      <div class="home">
+        <div>
+          <span class="tag">순천제일대학교 · 제철산업과 2학년</span>
+          <h1>쇳물처럼 뜨겁게,<br><em>철강처럼 단단하게.</em></h1>
+          <p>안녕하세요. 현장에서 믿고 맡길 수 있는 제철 설비 엔지니어를 꿈꾸는 <b>이경화</b>입니다. 기계정비·용접·산업안전 실습으로 현장 기술을 다지고 있습니다.</p>
+          <button class="go" data-go="about">소개 시작하기 →</button>
+        </div>
+        <div class="art-box"><svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="쇳물이 흘러나오는 고로">
+        <defs>
+          <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1410"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
+          <linearGradient id="hmolten" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ff9a2e"/><stop offset="1" stop-color="#d9480f"/></linearGradient>
+          <radialGradient id="hglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9a2e" stop-opacity=".7"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="400" height="320" fill="url(#hsky)"/>
+        <ellipse cx="250" cy="260" rx="170" ry="70" fill="url(#hglow)"/>
+        <!-- 고로 -->
+        <path d="M110 40 L170 40 L190 120 L200 230 L80 230 L90 120 Z" fill="#2b3038" stroke="#454d59" stroke-width="2"/>
+        <rect x="100" y="20" width="80" height="22" fill="#363c46"/>
+        <rect x="128" y="0" width="10" height="22" fill="#454d59"/>
+        <rect x="146" y="5" width="10" height="17" fill="#454d59"/>
+        <path d="M95 150 H185 M88 190 H192" stroke="#454d59" stroke-width="3"/>
+        <!-- 출선구와 쇳물 -->
+        <rect x="188" y="210" width="26" height="12" fill="#1c2129"/>
+        <path d="M212 216 C 240 218, 250 240, 262 262" stroke="url(#hmolten)" stroke-width="9" fill="none" stroke-linecap="round" class="pour"/>
+        <path d="M150 270 Q 260 250 380 275 L380 300 L150 300 Z" fill="url(#hmolten)" opacity=".95"/>
+        <path d="M150 270 Q 260 250 380 275" stroke="#fff3c4" stroke-width="2" fill="none" opacity=".7"/>
+        <rect x="0" y="295" width="400" height="25" fill="#14171c"/>
+        <!-- 불꽃 -->
+        <g fill="#ffd27a">
+          <circle cx="262" cy="260" r="2" class="spk" style="--dx:-30px;--dy:-40px"/>
+          <circle cx="262" cy="260" r="1.6" class="spk" style="--dx:25px;--dy:-50px;animation-delay:.3s"/>
+          <circle cx="262" cy="260" r="1.4" class="spk" style="--dx:40px;--dy:-25px;animation-delay:.55s"/>
+          <circle cx="262" cy="260" r="1.8" class="spk" style="--dx:-10px;--dy:-60px;animation-delay:.15s"/>
+        </g>
+        <text x="20" y="30" fill="#9aa4b2" font-size="12" font-family="sans-serif">BLAST FURNACE · 약 1,500°C</text>
+      </svg></div>
+      </div>
+    </section>
+
+    <!-- 02 자기소개 -->
+    <section class="panel" id="about">
+      <div class="eyebrow">ABOUT ME</div>
+      <h2>현장을 이해하는 엔지니어가 되겠습니다</h2>
+      <div class="about">
+        <div>
+          <p>저는 거대한 제철소 설비가 멈추지 않고 돌아가도록 지키는 사람이 되고 싶어 제철산업과에 진학했습니다. 고로에서 쇳물이 나오고, 그 쇳물이 강판이 되어 자동차와 배, 건물로 이어지는 과정이 제게는 가장 멋진 '만들기'였습니다.</p>
+          <p>학과에서는 제선·제강·압연으로 이어지는 철강 공정의 이론을 배우고, 실습실에서는 <b>기계정비</b>와 <b>용접</b>, <b>산업안전</b>을 직접 익혀 왔습니다.</p>
+          <p>안전을 최우선으로 하는 습관, 끝까지 확인하는 꼼꼼함, 동료와 함께 문제를 해결하는 태도로 현장에서 신뢰받는 엔지니어가 되겠습니다.</p>
+          <div class="chips">
+            <span class="chip">🔧 기계정비</span><span class="chip">🔥 피복아크용접</span>
+            <span class="chip">📏 정밀 측정</span><span class="chip">⚙️ 공유압 회로</span><span class="chip">🦺 산업안전</span>
+          </div>
+        </div>
+        <div class="info">
+          <div><span>이름</span><span>이경화</span></div>
+          <div><span>학교</span><span>순천제일대학교</span></div>
+          <div><span>학과</span><span>제철산업과</span></div>
+          <div><span>학년</span><span>2학년</span></div>
+          <div><span>관심 분야</span><span>설비정비 · 용접 · 안전</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 학과 소개 -->
+    <section class="panel" id="dept">
+      <div class="eyebrow">DEPARTMENT</div>
+      <h2>제철산업과는 어떤 과인가요?</h2>
+      <div class="dept">
+        <div>
+          <p class="lead">순천제일대학교 제철산업과는 광양만권 철강산업 현장에 필요한 실무형 기술인을 키우는 2년제 학과입니다. 쇳물을 만드는 공정부터 그 공정을 움직이는 설비를 정비하는 기술까지 배웁니다.</p>
+          <ul class="dept-list">
+            <li><b>철강 공정 이론</b> — 제선, 제강, 압연으로 이어지는 생산 흐름</li>
+            <li><b>설비 정비 실습</b> — 펌프·감속기 분해 조립, 공유압, 설비 진단</li>
+            <li><b>용접·가공 실습</b> — 피복아크용접 등 현장 기본 기술</li>
+            <li><b>자격증 취득 지원</b> — 기계정비산업기사, 용접기능사, 산업안전산업기사 등</li>
+          </ul>
+        </div>
+        <div>
+          <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="제철소 전경 그림">
+          <defs>
+            <linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a12"/><stop offset=".6" stop-color="#5a2a10"/><stop offset="1" stop-color="#121418"/></linearGradient>
+          </defs>
+          <rect width="420" height="300" fill="url(#dsky)"/>
+          <circle cx="330" cy="110" r="40" fill="#ff8a2a" opacity=".35"/>
+          <!-- 공장 실루엣 -->
+          <g fill="#14171c">
+            <rect x="20" y="150" width="60" height="110"/>
+            <rect x="35" y="70" width="12" height="80"/>
+            <rect x="55" y="90" width="12" height="60"/>
+            <path d="M95 260 V140 L125 120 L155 140 V260 Z"/>
+            <rect x="170" y="170" width="120" height="90"/>
+            <path d="M170 170 L200 150 L230 170 L260 150 L290 170"/>
+            <rect x="300" y="130" width="22" height="130"/>
+            <rect x="330" y="160" width="70" height="100"/>
+            <rect x="350" y="100" width="10" height="60"/>
+          </g>
+          <!-- 연기 -->
+          <g fill="#9aa4b2" opacity=".25">
+            <circle cx="41" cy="60" r="10"/><circle cx="50" cy="45" r="13"/><circle cx="62" cy="30" r="15"/>
+            <circle cx="355" cy="90" r="9"/><circle cx="362" cy="75" r="12"/>
+          </g>
+          <!-- 창문 불빛 -->
+          <g fill="#ffb347">
+            <rect x="185" y="190" width="10" height="8"/><rect x="205" y="190" width="10" height="8"/><rect x="245" y="190" width="10" height="8"/>
+            <rect x="185" y="215" width="10" height="8"/><rect x="225" y="215" width="10" height="8"/><rect x="265" y="215" width="10" height="8"/>
+            <rect x="345" y="180" width="10" height="8"/><rect x="370" y="200" width="10" height="8"/>
+          </g>
+          <rect y="260" width="420" height="40" fill="#0b0d10"/>
+          <text x="20" y="288" fill="#ffb347" font-size="13" font-family="sans-serif" font-weight="700">STEEL WORKS</text>
+        </svg>
+          <div class="stats">
+            <div class="stat"><b>2년제</b><small>전문학사 과정</small></div>
+            <div class="stat"><b>광양만권</b><small>철강산업 인접</small></div>
+            <div class="stat"><b>실습 중심</b><small>현장 맞춤 교육</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 제선·제강·압연 -->
+    <section class="panel" id="process">
+      <div class="eyebrow">STEEL PROCESS</div>
+      <h2>철강은 이렇게 만들어집니다</h2>
+      <p class="lead">단계를 눌러 각 공정을 살펴보세요.</p>
+      <div class="steps" id="steps">
+        <button data-step="0"><span class="dot">01</span>제선</button>
+        <div class="line"><i></i></div>
+        <button data-step="1"><span class="dot">02</span>제강</button>
+        <div class="line"><i></i></div>
+        <button data-step="2"><span class="dot">03</span>압연</button>
+      </div>
+      <div class="stepview" id="stepview">
+        <div class="pic" id="stepPic"></div>
+        <div class="txt" id="stepTxt"></div>
+      </div>
+      <p class="flow"><b>철광석</b> → 제선 → <b>쇳물</b> → 제강 → <b>슬래브</b> → 압연 → <b>강판·코일</b></p>
+
+      <!-- 단계별 그림 (JavaScript가 가져다 씁니다) -->
+      <template id="stepArt0"><svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M75 15 H125 L138 70 L145 125 H55 L62 70 Z" fill="#2b3038" stroke="#5a6472" stroke-width="2"/>
+            <path d="M68 100 H132" stroke="#5a6472" stroke-width="2"/>
+            <ellipse cx="100" cy="112" rx="34" ry="8" fill="#ff8a2a" class="glow"/>
+            <path d="M145 118 Q 165 120 170 140" stroke="#ffb347" stroke-width="5" fill="none" stroke-linecap="round" class="pour"/>
+            <g fill="#8fa3b8"><circle cx="88" cy="8" r="4"/><circle cx="100" cy="5" r="4"/><circle cx="112" cy="9" r="4"/></g>
+            <rect x="20" y="140" width="160" height="6" fill="#262c36"/>
+          </svg></template>
+      <template id="stepArt1"><svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g transform="rotate(-25 90 70)">
+              <path d="M60 30 H120 L128 110 Q 90 128 52 110 Z" fill="#2b3038" stroke="#5a6472" stroke-width="2"/>
+              <ellipse cx="90" cy="32" rx="30" ry="6" fill="#ff9a2e" class="glow"/>
+            </g>
+            <rect x="96" y="0" width="4" height="40" fill="#8fa3b8"/>
+            <text x="104" y="14" fill="#8fa3b8" font-size="10" font-family="sans-serif">O₂</text>
+            <path d="M70 52 Q 120 70 135 120" stroke="#ffd27a" stroke-width="6" fill="none" stroke-linecap="round" class="pour"/>
+            <path d="M118 118 H160 L155 145 H123 Z" fill="#363c46"/>
+            <ellipse cx="139" cy="119" rx="20" ry="4" fill="#ff8a2a"/>
+          </svg></template>
+      <template id="stepArt2"><svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><linearGradient id="slab" x1="0" x2="1"><stop offset="0" stop-color="#ff8a2a"/><stop offset="1" stop-color="#8fa3b8"/></linearGradient></defs>
+            <rect x="5" y="66" width="70" height="20" fill="#ff8a2a"/>
+            <rect x="75" y="71" width="120" height="8" fill="url(#slab)"/>
+            <g class="roll"><circle cx="85" cy="44" r="26" fill="#3a414c" stroke="#5a6472" stroke-width="2"/><rect x="83" y="20" width="4" height="48" fill="#5a6472"/></g>
+            <g class="roll" style="animation-direction:reverse"><circle cx="85" cy="106" r="26" fill="#3a414c" stroke="#5a6472" stroke-width="2"/><rect x="83" y="82" width="4" height="48" fill="#5a6472"/></g>
+          </svg></template>
+    </section>
+
+    <!-- 05 프로젝트 -->
+    <section class="panel" id="projects">
+      <div class="eyebrow">PROJECTS</div>
+      <h2>프로젝트</h2>
+      <p class="lead">국가기술자격 취득을 목표로 진행한 핵심 실습 세 가지입니다.</p>
+      <div class="ptabs" id="ptabs">
+        <button data-p="0" class="on">🔧 기계정비산업기사</button>
+        <button data-p="1">🔥 용접기능사</button>
+        <button data-p="2">🦺 산업안전산업기사</button>
+      </div>
+
+      <article class="proj on">
+        <figure class="photo">
+          <svg viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="기어와 측정 공구 그림">
+            <rect width="420" height="300" fill="#12161c"/>
+            <g stroke="#1f252e" stroke-width="1">
+              <path d="M0 50 H420 M0 100 H420 M0 150 H420 M0 200 H420 M0 250 H420"/>
+              <path d="M70 0 V300 M140 0 V300 M210 0 V300 M280 0 V300 M350 0 V300"/>
+            </g>
+            <!-- 큰 기어 -->
+            <g class="roll" style="animation-duration:8s">
+              <circle cx="160" cy="150" r="70" fill="#3a414c" stroke="#8fa3b8" stroke-width="3" stroke-dasharray="14 8"/>
+              <circle cx="160" cy="150" r="56" fill="#2b3038"/>
+              <circle cx="160" cy="150" r="16" fill="#12161c" stroke="#8fa3b8" stroke-width="3"/>
+            </g>
+            <!-- 작은 기어 -->
+            <g class="roll" style="animation-duration:4s;animation-direction:reverse">
+              <circle cx="272" cy="105" r="40" fill="#4a3424" stroke="#ff8a2a" stroke-width="3" stroke-dasharray="10 6"/>
+              <circle cx="272" cy="105" r="28" fill="#2b2420"/>
+              <circle cx="272" cy="105" r="9" fill="#12161c" stroke="#ff8a2a" stroke-width="2"/>
+            </g>
+            <!-- 버니어캘리퍼스 -->
+            <g transform="translate(240 200) rotate(-8)">
+              <rect x="0" y="0" width="160" height="14" fill="#c9d3de"/>
+              <rect x="0" y="0" width="10" height="44" fill="#c9d3de"/>
+              <rect x="50" y="-4" width="34" height="22" fill="#9aa4b2"/>
+              <rect x="56" y="18" width="10" height="26" fill="#9aa4b2"/>
+              <g stroke="#3a414c" stroke-width="1"><path d="M14 0 V6 M24 0 V6 M34 0 V6 M44 0 V6 M94 0 V6 M104 0 V6 M114 0 V6 M124 0 V6 M134 0 V6 M144 0 V6"/></g>
+            </g>
+            <!-- 스패너 -->
+            <g transform="translate(40 250) rotate(-30)" fill="#8fa3b8">
+              <rect x="0" y="-5" width="100" height="10" rx="4"/>
+              <path d="M100 -14 a14 14 0 1 1 0 28 l0 -9 l8 0 l0 -10 l-8 0 Z"/>
+            </g>
+          </svg>
+          <!-- 실습 사진: images/maintenance.jpg -->
+          <img src="images/maintenance.jpg" alt="기계정비 실습 사진" data-optional>
+          <figcaption>기계정비 실습</figcaption>
+        </figure>
+        <div class="content">
+          <span class="badge">PROJECT 01 · 국가기술자격</span>
+          <h3>기계정비산업기사 실습</h3>
+          <p>제철소 설비는 한 대만 멈춰도 전체 라인이 서기 때문에, 설비를 정확히 진단하고 빠르게 복구하는 정비 기술이 중요합니다.</p>
+          <ul>
+            <li>기어펌프·감속기 등 동력전달 장치의 분해 → 점검 → 조립</li>
+            <li>버니어캘리퍼스·마이크로미터를 이용한 부품 정밀 측정과 마모 판정</li>
+            <li>공기압·유압 회로를 도면대로 구성하고 동작 확인</li>
+            <li>진동 측정 등 설비 진단 기초와 정비 작업 순서 정리</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="proj">
+        <figure class="photo">
+          <svg viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="용접 작업 그림">
+            <defs>
+              <radialGradient id="wglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8f4ff"/><stop offset=".25" stop-color="#7cc4ff" stop-opacity=".8"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="420" height="300" fill="#0a0c10"/>
+            <circle cx="230" cy="200" r="130" fill="url(#wglow)" class="glow" opacity=".55"/>
+            <!-- 모재 -->
+            <rect x="60" y="210" width="170" height="30" fill="#4a525e"/>
+            <rect x="232" y="210" width="170" height="30" fill="#4a525e"/>
+            <path d="M60 210 H400" stroke="#6b7684" stroke-width="2"/>
+            <!-- 비드 -->
+            <path d="M90 210 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0" stroke="#c98a4a" stroke-width="5" fill="none"/>
+            <!-- 용접봉 홀더 -->
+            <g transform="rotate(35 230 205)">
+              <rect x="226" y="80" width="8" height="125" fill="#d9dee5"/>
+              <rect x="220" y="30" width="20" height="55" rx="4" fill="#1f252e" stroke="#ff8a2a" stroke-width="2"/>
+            </g>
+            <!-- 아크 -->
+            <circle cx="232" cy="206" r="12" fill="#ffffff" class="glow"/>
+            <!-- 스패터 -->
+            <g fill="#ffd27a">
+              <circle cx="232" cy="206" r="2.2" class="spk" style="--dx:-80px;--dy:-60px"/>
+              <circle cx="232" cy="206" r="1.8" class="spk" style="--dx:70px;--dy:-80px;animation-delay:.2s"/>
+              <circle cx="232" cy="206" r="2" class="spk" style="--dx:110px;--dy:-20px;animation-delay:.45s"/>
+              <circle cx="232" cy="206" r="1.6" class="spk" style="--dx:-120px;--dy:-10px;animation-delay:.65s"/>
+              <circle cx="232" cy="206" r="1.8" class="spk" style="--dx:20px;--dy:-110px;animation-delay:.35s"/>
+              <circle cx="232" cy="206" r="1.4" class="spk" style="--dx:-40px;--dy:-120px;animation-delay:.8s"/>
+            </g>
+            <!-- 용접면 -->
+            <g transform="translate(70 40)">
+              <path d="M0 40 Q 0 0 50 0 Q 100 0 100 40 L 92 110 Q 50 125 8 110 Z" fill="#1f252e" stroke="#3a414c" stroke-width="2"/>
+              <rect x="22" y="40" width="56" height="24" rx="3" fill="#1a4a2a" opacity=".9"/>
+              <rect x="22" y="40" width="56" height="24" rx="3" fill="#7cc4ff" opacity=".25" class="glow"/>
+            </g>
+          </svg>
+          <!-- 실습 사진: images/welding.jpg -->
+          <img src="images/welding.jpg" alt="용접 실습 사진" data-optional>
+          <figcaption>피복아크용접 실습</figcaption>
+        </figure>
+        <div class="content">
+          <span class="badge">PROJECT 02 · 국가기술자격</span>
+          <h3>용접기능사 실습</h3>
+          <p>제철소의 설비 보수와 구조물 수리에는 용접이 빠지지 않습니다. 피복아크용접의 기본기부터 시험 과제까지 반복해서 연습했습니다.</p>
+          <ul>
+            <li>보호구 착용과 용접기 점검 등 작업 전 안전 수칙 준수</li>
+            <li>강판 홈 가공 후 맞대기 용접 — 아래보기·수직 등 자세별 연습</li>
+            <li>전류·운봉 속도·아크 길이를 조절하며 균일한 비드 만들기</li>
+            <li>굽힘 시험으로 용접부 결함(기공·용입 불량 등) 확인</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="proj">
+        <figure class="photo">
+          <svg viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="안전모와 안전표지 그림">
+            <rect width="420" height="300" fill="#12161c"/>
+            <!-- 바닥 경고 줄무늬 -->
+            <defs>
+              <pattern id="stripe" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="14" height="28" fill="#f2b705"/><rect x="14" width="14" height="28" fill="#1a1d22"/>
+              </pattern>
+            </defs>
+            <rect x="0" y="262" width="420" height="38" fill="url(#stripe)"/>
+            <!-- 경고 표지판 -->
+            <g transform="translate(250 40)">
+              <path d="M70 0 L140 122 H0 Z" fill="#f2b705" stroke="#1a1d22" stroke-width="6" stroke-linejoin="round"/>
+              <rect x="64" y="38" width="12" height="48" rx="4" fill="#1a1d22"/>
+              <circle cx="70" cy="102" r="7" fill="#1a1d22"/>
+            </g>
+            <!-- 안전모 -->
+            <g transform="translate(50 120)">
+              <path d="M20 110 Q 20 20 105 20 Q 190 20 190 110 Z" fill="#ffffff" stroke="#c9d3de" stroke-width="3"/>
+              <path d="M95 22 Q 105 10 115 22 L 115 108 H 95 Z" fill="#e6ebf1"/>
+              <rect x="0" y="106" width="210" height="16" rx="8" fill="#f2f4f7" stroke="#c9d3de" stroke-width="2"/>
+              <rect x="70" y="60" width="70" height="22" rx="4" fill="#0f7a3a"/>
+              <path d="M98 64 h14 v5 h5 v14 h-5 v-5 h-14 v5 h-5 v-14 h5 Z" fill="#fff" transform="translate(0 -2) scale(1 .95)"/>
+            </g>
+            <!-- 체크리스트 -->
+            <g transform="translate(300 175)">
+              <rect width="90" height="78" rx="6" fill="#e9ecf1"/>
+              <g stroke="#0f7a3a" stroke-width="4" fill="none" stroke-linecap="round">
+                <path d="M10 18 l5 5 l9 -10"/><path d="M10 40 l5 5 l9 -10"/><path d="M10 62 l5 5 l9 -10"/>
+              </g>
+              <g fill="#9aa4b2"><rect x="32" y="15" width="48" height="6" rx="3"/><rect x="32" y="37" width="48" height="6" rx="3"/><rect x="32" y="59" width="48" height="6" rx="3"/></g>
+            </g>
+          </svg>
+          <!-- 실습 사진: images/safety.jpg -->
+          <img src="images/safety.jpg" alt="산업안전 실습 사진" data-optional>
+          <figcaption>산업안전 실습</figcaption>
+        </figure>
+        <div class="content">
+          <span class="badge">PROJECT 03 · 국가기술자격</span>
+          <h3>산업안전산업기사 실습</h3>
+          <p>고온의 쇳물과 대형 회전 설비가 함께 움직이는 제철소에서는 안전이 모든 작업의 출발점입니다. 현장의 위험 요인을 찾고 예방 대책을 세우는 실습을 진행했습니다.</p>
+          <ul>
+            <li>작업 공정별 유해·위험 요인을 찾아내는 위험성평가 실습</li>
+            <li>작업에 맞는 보호구 선정과 올바른 착용 방법 점검</li>
+            <li>기계 방호장치·전기 설비의 안전 점검 체크리스트 작성</li>
+            <li>산업재해 사례 분석과 재발 방지 대책 수립</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- 06 연락처 -->
+    <section class="panel" id="contact">
+      <div class="contact">
+        <div class="eyebrow">CONTACT</div>
+        <h2>함께 일하고 싶은 엔지니어가 되겠습니다</h2>
+        <p class="lead">읽어 주셔서 감사합니다. 궁금한 점이 있으시면 언제든 연락 주세요.</p>
+        <div class="contact-box">
+          <!-- 실제 이메일 주소로 바꿔 주세요 -->
+          <a href="mailto:your-email@example.com">✉️ your-email@example.com</a>
+          <button data-go="home">↺ 처음으로</button>
+        </div>
+        <p class="copyright">© 2026 이경화 · 순천제일대학교 제철산업과</p>
+      </div>
+    </section>
+
+    <!-- 하단 이전/다음 -->
+    <div class="pager">
+      <button id="prev" type="button" aria-label="이전">←</button>
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="count" id="count">01 / 06</span>
+      <button id="next" type="button" aria-label="다음">→</button>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 1. 사진이 없으면 그림(일러스트) 유지 ---------- */
+  document.querySelectorAll('img[data-optional]').forEach(function (img) {
+    function drop() { img.remove(); }
+    if (img.complete && img.naturalWidth === 0) { drop(); }
+    else { img.addEventListener('error', drop); }
+  });
+
+  /* ---------- 2. 화면(패널) 전환 ---------- */
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var ids = panels.map(function (p) { return p.id; });
+  var menuBtns = document.querySelectorAll('#menu button');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var count = document.getElementById('count');
+  var barFill = document.getElementById('barFill');
+  var current = -1;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function show(index, fromHash) {
+    if (index < 0 || index >= panels.length || index === current) return;
+    panels.forEach(function (p, i) {
+      p.classList.remove('out');
+      if (i === current) { p.classList.add('out'); }
+      p.classList.toggle('on', i === index);
+    });
+    menuBtns.forEach(function (b) { b.classList.toggle('on', b.dataset.go === ids[index]); });
+    current = index;
+    prev.disabled = index === 0;
+    next.disabled = index === panels.length - 1;
+    count.textContent = pad(index + 1) + ' / ' + pad(panels.length);
+    barFill.style.width = ((index + 1) / panels.length * 100) + '%';
+    panels[index].scrollTop = 0;
+    if (window.innerWidth <= 960) { window.scrollTo(0, 0); }
+    if (!fromHash) { history.replaceState(null, '', '#' + ids[index]); }
+    // 선택된 메뉴가 모바일 가로 메뉴에서 보이도록
+    var menu = document.getElementById('menu');
+    var on = menu.querySelector('button.on');
+    if (on && menu.scrollWidth > menu.clientWidth) {
+      menu.scrollLeft = on.offsetLeft - (menu.clientWidth - on.offsetWidth) / 2;
+    }
+  }
+
+  document.querySelectorAll('[data-go]').forEach(function (el) {
+    el.addEventListener('click', function () { show(ids.indexOf(el.dataset.go)); });
+  });
+  prev.addEventListener('click', function () { show(current - 1); });
+  next.addEventListener('click', function () { show(current + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { show(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(current - 1); }
+  });
+
+  // 휴대폰에서 좌우로 밀어서 이동
+  var sx = null, sy = null;
+  document.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && !e.target.closest('#menu')) {
+      show(current + (dx < 0 ? 1 : -1));
+    }
+    sx = sy = null;
+  }, { passive: true });
+
+  window.addEventListener('hashchange', function () {
+    var i = ids.indexOf(location.hash.slice(1));
+    if (i >= 0) show(i, true);
+  });
+
+  /* ---------- 3. 제선·제강·압연 단계 ---------- */
+  var stepData = [
+    { s: 'STEP 01', t: '제선 (製銑)', d: '고로(용광로)에 철광석과 코크스를 넣고 뜨거운 바람을 불어 넣어, 철광석 속 산소를 떼어내고 쇳물(용선)을 뽑아내는 공정입니다.', k: ['고로', '철광석', '코크스', '용선'] },
+    { s: 'STEP 02', t: '제강 (製鋼)', d: '쇳물을 전로에 옮겨 산소를 불어 넣어 탄소와 불순물을 줄이고, 단단하고 질긴 강(용강)으로 바꾸는 공정입니다. 이후 연속주조로 슬래브 같은 반제품을 만듭니다.', k: ['전로', '산소 취입', '2차 정련', '연속주조'] },
+    { s: 'STEP 03', t: '압연 (壓延)', d: '두꺼운 슬래브를 다시 가열한 뒤 회전하는 롤 사이로 여러 번 통과시켜 얇고 길게 늘리는 공정입니다. 열연·냉연 강판, 후판 등 최종 제품이 만들어집니다.', k: ['재가열로', '열간압연', '냉간압연', '코일'] }
+  ];
+  var stepBtns = document.querySelectorAll('#steps button');
+  var stepLines = document.querySelectorAll('#steps .line');
+  var stepPic = document.getElementById('stepPic');
+  var stepTxt = document.getElementById('stepTxt');
+
+  function showStep(i) {
+    var d = stepData[i];
+    stepBtns.forEach(function (b, j) {
+      b.classList.toggle('on', j === i);
+      b.classList.toggle('done', j < i);
+    });
+    stepLines.forEach(function (l, j) { l.classList.toggle('fill', j < i); });
+    stepPic.innerHTML = document.getElementById('stepArt' + i).innerHTML;
+    stepTxt.innerHTML =
+      '<div class="s">' + d.s + '</div><h3>' + d.t + '</h3><p>' + d.d + '</p>' +
+      '<div class="kw">' + d.k.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>';
+    var view = document.getElementById('stepview');
+    view.classList.remove('fade'); void view.offsetWidth; view.classList.add('fade');
+  }
+  stepBtns.forEach(function (b) {
+    b.addEventListener('click', function () { showStep(+b.dataset.step); });
+  });
+  showStep(0);
+
+  /* ---------- 4. 프로젝트 하위 탭 ---------- */
+  var pBtns = document.querySelectorAll('#ptabs button');
+  var projs = document.querySelectorAll('#projects .proj');
+  pBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = +b.dataset.p;
+      pBtns.forEach(function (x, j) { x.classList.toggle('on', j === i); });
+      projs.forEach(function (p, j) {
+        p.classList.toggle('on', j === i);
+        if (j === i) { p.classList.remove('fade'); void p.offsetWidth; p.classList.add('fade'); }
+      });
+    });
+  });
+
+  /* ---------- 시작 화면 ---------- */
+  var start = ids.indexOf(location.hash.slice(1));
+  show(start >= 0 ? start : 0, true);
+})();
+</script>
+<a href="calendar.html" title="달력 보기" style="position:fixed;right:24px;bottom:96px;z-index:50;width:52px;height:52px;border-radius:50%;background:linear-gradient(90deg,#ff7a1a,#ffb347);display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45);">📅</a>
+</body>
+</html>

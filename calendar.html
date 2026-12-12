@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>달력</title>
+<script>
+  // 저장된 화면 모드(ui-theme)를 그리기 전에 적용 → 흰 화면 깜빡임 방지. 저장값이 없으면 기기 설정을 따름
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("ui-theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light")
+      t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #f3f4f8;
+    color: #222;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;   /* 위: 이동 바, 아래: 달력 */
+    justify-content: center;
+    align-items: center;
+    padding: 32px 16px;
+  }
+  .wrap {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 1120px;
+  }
+
+  /* 페이지 이동 바 (홈 · 달력 · 메모) */
+  .topnav { display: flex; gap: 8px; width: 100%; max-width: 1120px; margin-bottom: 16px; }
+  .topnav a {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 42px; padding: 0 18px;
+    font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    color: #4f6ef7; background: #fff;
+    border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    transition: background .15s, transform .15s;
+  }
+  .topnav a:hover { background: #eef2ff; transform: translateY(-1px); }
+  .topnav a.home { background: #4f6ef7; color: #fff; }
+  .topnav a.home:hover { background: #3d5be0; }
+  .topnav a[aria-current="page"] { background: #e9ebf2; color: #9aa1ae; box-shadow: none; pointer-events: none; }
+
+  /* 왼쪽 띠 카드 */
+  .zodiac {
+    flex: 0 0 220px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    padding: 28px 20px;
+    text-align: center;
+  }
+  .zodiac .year { font-size: 14px; color: #888; }
+  .zodiac .emoji { font-size: 64px; line-height: 1.2; margin: 10px 0; }
+  .zodiac .title { font-size: 20px; font-weight: 700; color: #4f6ef7; }
+  .zodiac .sub { font-size: 14px; color: #555; margin-top: 6px; }
+  .zodiac .hanja { font-size: 13px; color: #aaa; margin-top: 4px; }
+
+  .calendar {
+    flex: 1;
+    min-width: 0;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    background: #4f6ef7;
+    color: #fff;
+  }
+  header { position: relative; }
+  header h1 { font-size: 22px; font-weight: 700; }
+  .hdr-zodiac {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    .hdr-zodiac { display: none; }
+  }
+  .controls { display: flex; gap: 8px; }
+  .controls button {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+  .controls button:hover { background: rgba(255,255,255,0.32); }
+  .weekdays, .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .weekdays div {
+    text-align: center;
+    padding: 12px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    border-bottom: 1px solid #eee;
+  }
+  .weekdays div:nth-child(1) { color: #e5484d; }
+  .weekdays div:nth-child(7) { color: #3b82f6; }
+  .day {
+    min-height: 96px;
+    border-right: 1px solid #f0f0f0;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 8px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s;
+  }
+  .day:nth-child(7n) { border-right: none; }
+  .day:hover { background: #f7f8ff; }
+  .day.other { color: #bbb; background: #fafafa; }
+  .day .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .day .num {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 14px;
+  }
+  .day.sun .num { color: #e5484d; }
+  .day.sat .num { color: #3b82f6; }
+  .day.today .num { background: #4f6ef7; color: #fff; font-weight: 700; }
+  .day.selected { background: #eef2ff; }
+  .weather {
+    font-size: 18px;
+    line-height: 28px;
+    cursor: default;
+  }
+  .hol {
+    font-size: 11px;
+    line-height: 1.3;
+    margin-top: 2px;
+    color: #7a8190;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hol.is-holiday { color: #e5484d; font-weight: 600; }
+  .day.is-holiday .num { color: #e5484d; }
+  /* 메모 할 일 배지 (완료/전체) */
+  .memo-badge {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    border-radius: 999px;
+    background: #f0f1f4;
+    color: #7a8190;
+    white-space: nowrap;
+  }
+  .memo-badge.part { background: #eef2ff; color: #4f6ef7; }
+  .memo-badge.all { background: #4f6ef7; color: #fff; }
+  .day.other .memo-badge { opacity: .55; }
+  .events { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; }
+  .event {
+    font-size: 11px;
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .panel {
+    border-top: 1px solid #eee;
+    padding: 20px 24px;
+  }
+  .panel h2 { font-size: 16px; margin-bottom: 4px; }
+  .panel .weather-info { font-size: 14px; color: #555; margin-bottom: 12px; }
+  .panel ul { list-style: none; margin-bottom: 12px; }
+  .panel li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 14px;
+    border-bottom: 1px dashed #eee;
+  }
+  .panel li button {
+    background: none;
+    border: none;
+    color: #e5484d;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .panel .empty { color: #999; font-size: 14px; }
+  .add-form { display: flex; gap: 8px; }
+  .add-form input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .add-form button {
+    background: #4f6ef7;
+    color: #fff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .note { font-size: 12px; color: #999; padding: 0 24px 16px; }
+
+  @media (max-width: 860px) {
+    .wrap { flex-direction: column; }
+    .zodiac { flex: none; width: 100%; display: flex; align-items: center; justify-content: center; gap: 16px; text-align: left; }
+    .zodiac .emoji { font-size: 44px; margin: 0; }
+    .zodiac .info { display: flex; flex-direction: column; }
+  }
+  @media (max-width: 600px) {
+    .day { min-height: 64px; padding: 4px; }
+    .weather { font-size: 15px; line-height: 22px; }
+    .memo-badge { font-size: 10px; padding: 0 5px; line-height: 15px; }
+    .event, .hol { display: none; }
+    .day.has-event::after {
+      content: "";
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #4f6ef7;
+    }
+    header h1 { font-size: 18px; }
+  }
+
+  /* ---------- 다크 모드 버튼 ---------- */
+  .theme-btn {
+    margin-left: auto; flex: none;
+    width: 42px; height: 42px; border: none; border-radius: 999px;
+    background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    font-size: 18px; cursor: pointer; transition: background .15s, transform .15s;
+  }
+  .theme-btn:hover { transform: translateY(-1px); background: #eef2ff; }
+
+  /* ---------- 다크 모드 색상 ---------- */
+  html[data-theme="dark"] { color-scheme: dark; }
+  [data-theme="dark"] body { background: #12141a; color: #e6e8ee; }
+  [data-theme="dark"] .topnav a,
+  [data-theme="dark"] .theme-btn { background: #1c1f27; color: #8ea2ff; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
+  [data-theme="dark"] .topnav a:hover,
+  [data-theme="dark"] .theme-btn:hover { background: #262b38; }
+  [data-theme="dark"] .topnav a.home { background: #4f6ef7; color: #fff; }
+  [data-theme="dark"] .topnav a[aria-current="page"] { background: #232733; color: #6b7280; box-shadow: none; }
+  [data-theme="dark"] .zodiac,
+  [data-theme="dark"] .calendar { background: #1c1f27; box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+  [data-theme="dark"] .zodiac .title { color: #8ea2ff; }
+  [data-theme="dark"] .zodiac .sub { color: #b4bac6; }
+  [data-theme="dark"] .zodiac .hanja { color: #7c8494; }
+  [data-theme="dark"] header { background: #3a52c4; }
+  [data-theme="dark"] .weekdays div { color: #9aa1ae; border-bottom-color: #2c313d; }
+  [data-theme="dark"] .weekdays div:nth-child(1),
+  [data-theme="dark"] .day.sun .num,
+  [data-theme="dark"] .day.is-holiday .num,
+  [data-theme="dark"] .hol.is-holiday { color: #ff6b70; }
+  [data-theme="dark"] .weekdays div:nth-child(7),
+  [data-theme="dark"] .day.sat .num { color: #60a5fa; }
+  [data-theme="dark"] .day { border-color: #262b36; }
+  [data-theme="dark"] .day:hover { background: #232838; }
+  [data-theme="dark"] .day.other { color: #555c69; background: #171a21; }
+  [data-theme="dark"] .day.today .num { background: #4f6ef7; color: #fff; }
+  [data-theme="dark"] .day.selected { background: #23294a; }
+  [data-theme="dark"] .hol { color: #8b93a3; }
+  [data-theme="dark"] .memo-badge { background: #2a2f3b; color: #9aa1ae; }
+  [data-theme="dark"] .memo-badge.part { background: rgba(79,110,247,0.22); color: #a5b4fc; }
+  [data-theme="dark"] .memo-badge.all { background: #4f6ef7; color: #fff; }
+  [data-theme="dark"] .event { background: rgba(79,110,247,0.22); color: #c7d2fe; }
+  [data-theme="dark"] .panel { border-top-color: #2c313d; }
+  [data-theme="dark"] .panel .weather-info { color: #b4bac6; }
+  [data-theme="dark"] .panel li { border-bottom-color: #2c313d; }
+  [data-theme="dark"] .panel li button { color: #ff6b70; }
+  [data-theme="dark"] .panel .empty,
+  [data-theme="dark"] .note { color: #7c8494; }
+  [data-theme="dark"] .add-form input { background: #12141a; border-color: #343a48; color: #e6e8ee; }
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="페이지 이동">
+  <a class="home" href="index.html">🏠 홈</a>
+  <a href="calendar.html" aria-current="page">📅 달력</a>
+  <a href="memo.html">📝 메모</a>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="다크 모드로">🌙</button>
+</nav>
+<div class="wrap">
+  <aside class="zodiac" id="zodiac">
+    <div class="emoji" id="zEmoji"></div>
+    <div class="info">
+      <div class="year" id="zYear"></div>
+      <div class="title" id="zTitle"></div>
+      <div class="sub" id="zSub"></div>
+      <div class="hanja" id="zHanja"></div>
+    </div>
+  </aside>
+
+  <div class="calendar">
+    <header>
+      <div class="controls">
+        <button id="prev">&lsaquo; 이전</button>
+        <button id="today">오늘</button>
+        <button id="next">다음 &rsaquo;</button>
+      </div>
+      <div class="hdr-zodiac" id="hZodiac"></div>
+      <h1 id="title"></h1>
+    </header>
+    <div class="weekdays">
+      <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+    </div>
+    <div class="days" id="days"></div>
+    <div class="panel">
+      <h2 id="selectedTitle"></h2>
+      <div class="weather-info" id="selectedWeather"></div>
+      <ul id="eventList"></ul>
+      <form class="add-form" id="addForm">
+        <input type="text" id="eventInput" placeholder="일정 입력 후 추가 (브라우저에 저장됩니다)" maxlength="100">
+        <button type="submit">추가</button>
+      </form>
+    </div>
+    <div class="note" id="weatherNote">날씨: 서울 기준 (Open-Meteo 제공). 과거 92일 ~ 향후 16일 범위만 표시됩니다.</div>
+  </div>
+</div>
+
+<script>
+  const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+  const STORAGE_KEY = "calendar-events-v1";
+
+  // 날씨 위치 (서울). 다른 도시로 바꾸려면 위도/경도만 수정하세요.
+  const LOCATION = { lat: 37.5665, lon: 126.9780, name: "서울" };
+
+  // ---------- 띠 표시 ----------
+  const ANIMALS = [
+    { name: "쥐", emoji: "🐭" }, { name: "소", emoji: "🐮" }, { name: "호랑이", emoji: "🐯" },
+    { name: "토끼", emoji: "🐰" }, { name: "용", emoji: "🐲" }, { name: "뱀", emoji: "🐍" },
+    { name: "말", emoji: "🐴" }, { name: "양", emoji: "🐑" }, { name: "원숭이", emoji: "🐵" },
+    { name: "닭", emoji: "🐔" }, { name: "개", emoji: "🐶" }, { name: "돼지", emoji: "🐷" }
+  ];
+  const STEMS = ["경", "신", "임", "계", "갑", "을", "병", "정", "무", "기"];
+  const BRANCHES = ["신", "유", "술", "해", "자", "축", "인", "묘", "진", "사", "오", "미"];
+  const BRANCH_HANJA = ["申", "酉", "戌", "亥", "子", "丑", "寅", "卯", "辰", "巳", "午", "未"];
+  const STEM_HANJA = ["庚", "辛", "壬", "癸", "甲", "乙", "丙", "丁", "戊", "己"];
+
+  function renderZodiac(year) {
+    const animal = ANIMALS[(year - 4) % 12];
+    const stemIdx = year % 10;   // 0=경 1=신 2=임 3=계 4=갑 5=을 6=병 7=정 8=무 9=기
+    const branchIdx = year % 12; // 0=신 1=유 2=술 3=해 4=자 5=축 6=인 7=묘 8=진 9=사 10=오 11=미
+    document.getElementById("zEmoji").textContent = animal.emoji;
+    document.getElementById("zYear").textContent = `${year}년`;
+    document.getElementById("zTitle").textContent = `${animal.name}띠의 해`;
+    document.getElementById("zSub").textContent = `${STEMS[stemIdx]}${BRANCHES[branchIdx]}년 (${STEM_HANJA[stemIdx]}${BRANCH_HANJA[branchIdx]}年)`;
+    document.getElementById("zHanja").textContent = "";
+    document.getElementById("hZodiac").textContent =
+      `${animal.emoji} ${year}년 ${animal.name}띠의 해 · ${STEMS[stemIdx]}${BRANCHES[branchIdx]}년`;
+  }
+
+  // ---------- 공휴일 · 기념일 ----------
+  // 양력 고정 공휴일 (MM-DD)
+  const FIXED_HOLIDAYS = {
+    "01-01": "신정", "03-01": "삼일절", "05-05": "어린이날", "06-06": "현충일",
+    "08-15": "광복절", "10-03": "개천절", "10-09": "한글날", "12-25": "성탄절"
+  };
+  // 기념일 (공휴일 아님)
+  const ANNIVERSARIES = {
+    "02-14": "발렌타인데이", "03-14": "화이트데이", "04-05": "식목일", "05-08": "어버이날",
+    "05-15": "스승의 날", "05-21": "부부의 날", "06-25": "6·25", "07-17": "제헌절",
+    "10-31": "할로윈", "11-11": "빼빼로데이", "12-24": "크리스마스이브"
+  };
+  // 음력 기반 공휴일 (설날, 부처님오신날, 추석 및 대체공휴일). 연도별로 직접 관리합니다.
+  // 2027년 이후는 목록에 추가해야 합니다.
+  const LUNAR_HOLIDAYS = {
+    2025: {
+      "01-28": "설 연휴", "01-29": "설날", "01-30": "설 연휴",
+      "05-05": "부처님오신날", "05-06": "대체공휴일",
+      "10-05": "추석 연휴", "10-06": "추석", "10-07": "추석 연휴", "10-08": "대체공휴일"
+    },
+    2026: {
+      "02-16": "설 연휴", "02-17": "설날", "02-18": "설 연휴",
+      "03-02": "대체공휴일", "05-24": "부처님오신날", "05-25": "대체공휴일",
+      "08-17": "대체공휴일", "09-24": "추석 연휴", "09-25": "추석", "09-26": "추석 연휴",
+      "09-28": "대체공휴일", "10-05": "대체공휴일"
+    },
+    2027: {
+      "02-05": "설 연휴", "02-06": "설날", "02-07": "설 연휴",
+      "05-13": "부처님오신날", "09-14": "추석 연휴", "09-15": "추석", "09-16": "추석 연휴"
+    }
+  };
+
+  // 날짜 키(YYYY-MM-DD)에 해당하는 공휴일/기념일 목록
+  function holidayItems(key) {
+    const year = key.slice(0, 4);
+    const md = key.slice(5);
+    const items = [];
+    if (FIXED_HOLIDAYS[md]) items.push({ name: FIXED_HOLIDAYS[md], holiday: true });
+    if (LUNAR_HOLIDAYS[year] && LUNAR_HOLIDAYS[year][md]) {
+      items.push({ name: LUNAR_HOLIDAYS[year][md], holiday: true });
+    }
+    if (ANNIVERSARIES[md]) items.push({ name: ANNIVERSARIES[md], holiday: false });
+    return items;
+  }
+
+  // ---------- 날씨 ----------
+  // WMO 날씨 코드 -> 아이콘 / 설명
+  function weatherInfo(code) {
+    if (code === 0) return { icon: "☀️", text: "맑음" };
+    if (code === 1) return { icon: "🌤️", text: "대체로 맑음" };
+    if (code === 2) return { icon: "⛅", text: "구름 조금" };
+    if (code === 3) return { icon: "☁️", text: "흐림" };
+    if (code === 45 || code === 48) return { icon: "🌫️", text: "안개" };
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { icon: "🌧️", text: "비" };
+    if ((code >= 71 && code <= 77) || (code === 85 || code === 86)) return { icon: "❄️", text: "눈" };
+    if (code >= 95) return { icon: "⛈️", text: "뇌우" };
+    return { icon: "", text: "" };
+  }
+
+  let weatherByDate = {};
+  async function loadWeather() {
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${LOCATION.lat}&longitude=${LOCATION.lon}` +
+        `&daily=weather_code&timezone=Asia%2FSeoul&past_days=92&forecast_days=16`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const map = {};
+      data.daily.time.forEach((t, i) => { map[t] = data.daily.weather_code[i]; });
+      weatherByDate = map;
+    } catch (e) {
+      weatherByDate = {};
+      document.getElementById("weatherNote").textContent =
+        "날씨 정보를 불러오지 못했습니다. 인터넷 연결을 확인하거나, 파일을 웹 서버에서 열어 주세요.";
+    }
+    render();
+  }
+
+  // ---------- 일정 ----------
+  let events = {};
+  try {
+    events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (e) {
+    events = {};
+  }
+  function saveEvents() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); } catch (e) {}
+  }
+
+  // ---------- 달력 ----------
+  const today = new Date();
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+  let selectedKey = toKey(today);
+
+  // 주소에 ?date=YYYY-MM-DD 가 있으면 그 달/날짜를 보여줌 (메모의 [달력] 버튼에서 돌아올 때)
+  (function () {
+    const q = new URLSearchParams(location.search).get("date");
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(q || "");
+    if (!m) return;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (d.getMonth() !== +m[2] - 1) return; // 2026-02-31 같은 잘못된 날짜 무시
+    viewYear = d.getFullYear();
+    viewMonth = d.getMonth();
+    selectedKey = toKey(d);
+  })();
+
+  function toKey(d) {
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${m}-${day}`;
+  }
+
+  // memo.html 과 같은 키(memo:YYYY-MM-DD)에서 할 일 개수 읽기 (읽기만 함)
+  function memoCount(key) {
+    try {
+      const arr = JSON.parse(localStorage.getItem("memo:" + key) || "[]");
+      if (!Array.isArray(arr)) return { done: 0, total: 0 };
+      const items = arr.filter(t => t && typeof t.text === "string");
+      return { done: items.filter(t => t.done).length, total: items.length };
+    } catch (e) {
+      return { done: 0, total: 0 };
+    }
+  }
+
+  // 메모에서 '뒤로가기'로 돌아오거나, 다른 탭에서 메모가 바뀌면 배지 새로 그림
+  window.addEventListener("pageshow", e => { if (e.persisted) render(); });
+  window.addEventListener("storage", e => { if (e.key && e.key.startsWith("memo:")) render(); });
+
+  function render() {
+    const first = new Date(viewYear, viewMonth, 1);
+    const startOffset = first.getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const prevDays = new Date(viewYear, viewMonth, 0).getDate();
+    const todayKey = toKey(today);
+
+    document.getElementById("title").textContent = `${viewYear}년 ${viewMonth + 1}월`;
+    renderZodiac(viewYear);
+
+    const grid = document.getElementById("days");
+    grid.innerHTML = "";
+
+    const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+    for (let i = 0; i < totalCells; i++) {
+      let date, other = false;
+      if (i < startOffset) {
+        date = new Date(viewYear, viewMonth - 1, prevDays - startOffset + i + 1);
+        other = true;
+      } else if (i >= startOffset + daysInMonth) {
+        date = new Date(viewYear, viewMonth + 1, i - startOffset - daysInMonth + 1);
+        other = true;
+      } else {
+        date = new Date(viewYear, viewMonth, i - startOffset + 1);
+      }
+
+      const key = toKey(date);
+      const dow = date.getDay();
+      const cell = document.createElement("div");
+      cell.className = "day";
+      if (other) cell.classList.add("other");
+      if (dow === 0) cell.classList.add("sun");
+      if (dow === 6) cell.classList.add("sat");
+      if (key === todayKey) cell.classList.add("today");
+      if (key === selectedKey) cell.classList.add("selected");
+      const dayEvents = events[key] || [];
+      if (dayEvents.length) cell.classList.add("has-event");
+
+      const top = document.createElement("div");
+      top.className = "top";
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = date.getDate();
+      top.appendChild(num);
+
+      if (weatherByDate[key] !== undefined) {
+        const w = weatherInfo(weatherByDate[key]);
+        if (w.icon) {
+          const wEl = document.createElement("span");
+          wEl.className = "weather";
+          wEl.textContent = w.icon;
+          wEl.title = w.text;
+          top.appendChild(wEl);
+        }
+      }
+      cell.appendChild(top);
+
+      const hol = holidayItems(key);
+      if (hol.length) {
+        const isHol = hol.some(h => h.holiday);
+        const holEl = document.createElement("div");
+        holEl.className = "hol" + (isHol ? " is-holiday" : "");
+        holEl.textContent = hol.map(h => h.name).join(" · ");
+        holEl.title = holEl.textContent;
+        cell.appendChild(holEl);
+        if (isHol) cell.classList.add("is-holiday");
+      }
+
+      // 메모 할 일 배지: localStorage memo:YYYY-MM-DD → "완료/전체"
+      const memo = memoCount(key);
+      if (memo.total) {
+        const badge = document.createElement("span");
+        badge.className = "memo-badge" +
+          (memo.done === memo.total ? " all" : memo.done ? " part" : "");
+        badge.textContent = `${memo.done}/${memo.total}`;
+        badge.title = `할 일 완료 ${memo.done} · 전체 ${memo.total}`;
+        cell.appendChild(badge);
+      }
+
+      const list = document.createElement("div");
+      list.className = "events";
+      dayEvents.slice(0, 2).forEach(ev => {
+        const el = document.createElement("div");
+        el.className = "event";
+        el.textContent = ev;
+        list.appendChild(el);
+      });
+      if (dayEvents.length > 2) {
+        const more = document.createElement("div");
+        more.className = "event";
+        more.textContent = `+${dayEvents.length - 2}개`;
+        list.appendChild(more);
+      }
+      cell.appendChild(list);
+
+      // 날짜 클릭 → 그 날짜의 메모 페이지로 이동
+      cell.addEventListener("click", () => {
+        location.href = "memo.html?date=" + key;
+      });
+
+      grid.appendChild(cell);
+    }
+
+    renderPanel();
+  }
+
+  function renderPanel() {
+    const [y, m, d] = selectedKey.split("-").map(Number);
+    const dow = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+    const holNames = holidayItems(selectedKey).map(h => h.name).join(" · ");
+    document.getElementById("selectedTitle").textContent =
+      `${y}년 ${m}월 ${d}일 (${dow})` + (holNames ? `  ·  ${holNames}` : "");
+
+    const wCode = weatherByDate[selectedKey];
+    const wInfo = wCode !== undefined ? weatherInfo(wCode) : null;
+    document.getElementById("selectedWeather").textContent =
+      wInfo && wInfo.icon ? `${wInfo.icon} ${wInfo.text} (${LOCATION.name})` : "날씨 정보 없음";
+
+    const list = document.getElementById("eventList");
+    list.innerHTML = "";
+    const dayEvents = events[selectedKey] || [];
+    if (!dayEvents.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "등록된 일정이 없습니다.";
+      list.appendChild(li);
+    }
+    dayEvents.forEach((ev, idx) => {
+      const li = document.createElement("li");
+      const span = document.createElement("span");
+      span.textContent = ev;
+      const btn = document.createElement("button");
+      btn.textContent = "삭제";
+      btn.addEventListener("click", () => {
+        events[selectedKey].splice(idx, 1);
+        if (!events[selectedKey].length) delete events[selectedKey];
+        saveEvents();
+        render();
+      });
+      li.appendChild(span);
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  document.getElementById("prev").addEventListener("click", () => {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    render();
+  });
+  document.getElementById("next").addEventListener("click", () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    render();
+  });
+  document.getElementById("today").addEventListener("click", () => {
+    viewYear = today.getFullYear();
+    viewMonth = today.getMonth();
+    selectedKey = toKey(today);
+    render();
+  });
+  document.getElementById("addForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const input = document.getElementById("eventInput");
+    const text = input.value.trim();
+    if (!text) return;
+    if (!events[selectedKey]) events[selectedKey] = [];
+    events[selectedKey].push(text);
+    saveEvents();
+    input.value = "";
+    render();
+  });
+
+  renderZodiac(today.getFullYear());
+  render();
+  loadWeather();
+</script>
+<script>
+  // ---------- 다크 모드 버튼: 누를 때마다 전환하고 localStorage(ui-theme)에 기억 ----------
+  (function () {
+    var KEY = "ui-theme";
+    var btn = document.getElementById("themeBtn");
+    function apply(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var dark = t === "dark";
+      btn.textContent = dark ? "☀️" : "🌙";
+      btn.title = dark ? "라이트 모드로" : "다크 모드로";
+      btn.setAttribute("aria-label", btn.title);
+      btn.setAttribute("aria-pressed", String(dark));
+    }
+    apply(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    btn.addEventListener("click", function () {
+      var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      apply(t);
+      try { localStorage.setItem(KEY, t); } catch (e) {}
+    });
+    // 다른 탭(예: 메모)에서 모드를 바꾸면 여기도 따라 바뀜
+    window.addEventListener("storage", function (e) {
+      if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+    });
+  })();
+</script>
+</body>
+</html>
